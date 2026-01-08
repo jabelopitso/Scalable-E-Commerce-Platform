@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Campus Marketplace - Buy, Sell & Rent Study Items</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #f8fafc; }
+        
+        /* Header */
+        .header { background: #1e40af; color: white; padding: 1rem 0; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .nav-container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: bold; display: flex; align-items: center; gap: 0.5rem; }
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+        .nav-links a { color: white; text-decoration: none; font-weight: 500; transition: opacity 0.3s; }
+        .nav-links a:hover { opacity: 0.8; }
+        .user-menu { display: flex; gap: 1rem; align-items: center; }
+        .btn { padding: 0.5rem 1rem; border-radius: 0.5rem; border: none; cursor: pointer; font-weight: 500; transition: all 0.3s; }
+        .btn-primary { background: #3b82f6; color: white; }
+        .btn-primary:hover { background: #2563eb; }
+        .btn-secondary { background: transparent; color: white; border: 1px solid white; }
+        .btn-secondary:hover { background: white; color: #1e40af; }
+        
+        /* Hero Section */
+        .hero { background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white; padding: 4rem 0; text-align: center; }
+        .hero h1 { font-size: 3rem; font-weight: bold; margin-bottom: 1rem; }
+        .hero p { font-size: 1.2rem; margin-bottom: 2rem; opacity: 0.9; }
+        .hero-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+        .hero-buttons .btn { padding: 1rem 2rem; font-size: 1.1rem; }
+        
+        /* Stats */
+        .stats { background: white; padding: 2rem 0; }
+        .stats-container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; text-align: center; }
+        .stat { padding: 1rem; }
+        .stat-number { font-size: 2rem; font-weight: bold; color: #1e40af; }
+        .stat-label { color: #64748b; margin-top: 0.5rem; }
+        
+        /* Main Content */
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .section { background: white; margin: 2rem 0; padding: 2rem; border-radius: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .section-title { font-size: 1.8rem; font-weight: bold; margin-bottom: 1.5rem; color: #1e293b; }
+        
+        /* Categories */
+        .categories { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .category-card { background: #f1f5f9; padding: 1.5rem; border-radius: 0.5rem; text-align: center; cursor: pointer; transition: all 0.3s; }
+        .category-card:hover { background: #e2e8f0; transform: translateY(-2px); }
+        .category-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+        .category-name { font-weight: 500; color: #334155; }
+        
+        /* Products Grid */
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+        .product-card { background: white; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); transition: transform 0.3s; }
+        .product-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .product-image { height: 200px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+        .product-info { padding: 1rem; }
+        .product-title { font-weight: 600; margin-bottom: 0.5rem; color: #1e293b; }
+        .product-price { font-size: 1.2rem; font-weight: bold; color: #059669; margin-bottom: 0.5rem; }
+        .product-condition { background: #fef3c7; color: #92400e; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.8rem; display: inline-block; margin-bottom: 0.5rem; }
+        .product-seller { color: #64748b; font-size: 0.9rem; margin-bottom: 1rem; }
+        .product-actions { display: flex; gap: 0.5rem; }
+        .btn-small { padding: 0.5rem 1rem; font-size: 0.9rem; }
+        .btn-success { background: #059669; color: white; }
+        .btn-success:hover { background: #047857; }
+        .btn-outline { background: transparent; border: 1px solid #d1d5db; color: #374151; }
+        .btn-outline:hover { background: #f9fafb; }
+        
+        /* Modal */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 2rem; border-radius: 1rem; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .modal-title { font-size: 1.5rem; font-weight: bold; }
+        .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #64748b; }
+        
+        /* Forms */
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; color: #374151; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 1rem; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        
+        /* Chat */
+        .chat-container { max-height: 400px; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 0.5rem; padding: 1rem; margin-bottom: 1rem; }
+        .chat-message { margin-bottom: 1rem; }
+        .chat-message.own { text-align: right; }
+        .chat-bubble { display: inline-block; padding: 0.5rem 1rem; border-radius: 1rem; max-width: 70%; }
+        .chat-bubble.own { background: #3b82f6; color: white; }
+        .chat-bubble.other { background: #f1f5f9; color: #1e293b; }
+        .chat-input { display: flex; gap: 0.5rem; }
+        .chat-input input { flex: 1; }
+        
+        /* Utility Classes */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .text-success { color: #059669; }
+        .text-danger { color: #dc2626; }
+        .mb-2 { margin-bottom: 1rem; }
+        .mt-2 { margin-top: 1rem; }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-container { padding: 0 1rem; flex-direction: column; gap: 1rem; }
+            .hero h1 { font-size: 2rem; }
+            .hero-buttons { flex-direction: column; align-items: center; }
+            .container { padding: 1rem; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="nav-container">
+            <div class="logo">
+                🎓 Campus Marketplace
+            </div>
+            <div class="nav-links">
+                <a href="#" onclick="showSection('home')">Home</a>
+                <a href="#" onclick="showSection('browse')">Browse</a>
+                <a href="#" onclick="showSection('sell')">Sell Item</a>
+                <a href="#" onclick="showSection('rent')">Rent</a>
+                <a href="#" onclick="showSection('my-items')">My Items</a>
+            </div>
+            <div class="user-menu">
+                <button class="btn btn-secondary" onclick="showModal('auth-modal')" id="auth-btn">Login</button>
+                <button class="btn btn-primary" onclick="showModal('sell-modal')">+ Sell Item</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <div id="hero-section" class="hero">
+        <div class="container">
+            <h1>Your Campus Marketplace</h1>
+            <p>Buy, sell, and rent study materials at student-friendly prices</p>
+            <div class="hero-buttons">
+                <button class="btn btn-primary" onclick="showSection('browse')">Start Shopping</button>
+                <button class="btn btn-secondary" onclick="showModal('sell-modal')">Sell Your Items</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="stats">
+        <div class="stats-container">
+            <div class="stat">
+                <div class="stat-number">2,500+</div>
+                <div class="stat-label">Active Students</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">15,000+</div>
+                <div class="stat-label">Items Listed</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">$50</div>
+                <div class="stat-label">Average Savings</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">4.8★</div>
+                <div class="stat-label">User Rating</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <div id="message"></div>
+
+        <!-- Home Section -->
+        <div id="home-section">
+            <!-- Categories -->
+            <div class="section">
+                <h2 class="section-title">Shop by Category</h2>
+                <div class="categories">
+                    <div class="category-card" onclick="filterByCategory('textbooks')">
+                        <div class="category-icon">📚</div>
+                        <div class="category-name">Textbooks</div>
+                    </div>
+                    <div class="category-card" onclick="filterByCategory('electronics')">
+                        <div class="category-icon">💻</div>
+                        <div class="category-name">Laptops</div>
+                    </div>
+                    <div class="category-card" onclick="filterByCategory('calculators')">
+                        <div class="category-icon">🔢</div>
+                        <div class="category-name">Calculators</div>
+                    </div>
+                    <div class="category-card" onclick="filterByCategory('furniture')">
+                        <div class="category-icon">🪑</div>
+                        <div class="category-name">Furniture</div>
+                    </div>
+                    <div class="category-card" onclick="filterByCategory('accessories')">
+                        <div class="category-icon">🎧</div>
+                        <div class="category-name">Accessories</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Featured Items -->
+            <div class="section">
+                <h2 class="section-title">Featured Items</h2>
+                <div id="featured-products" class="products-grid"></div>
+            </div>
+        </div>
+
+        <!-- Browse Section -->
+        <div id="browse-section" class="section hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h2 class="section-title" style="margin: 0;">All Items</h2>
+                <div style="display: flex; gap: 1rem;">
+                    <select id="category-filter" onchange="filterProducts()">
+                        <option value="">All Categories</option>
+                        <option value="textbooks">Textbooks</option>
+                        <option value="electronics">Electronics</option>
+                        <option value="calculators">Calculators</option>
+                        <option value="furniture">Furniture</option>
+                        <option value="accessories">Accessories</option>
+                    </select>
+                    <select id="condition-filter" onchange="filterProducts()">
+                        <option value="">All Conditions</option>
+                        <option value="new">New</option>
+                        <option value="like-new">Like New</option>
+                        <option value="good">Good</option>
+                        <option value="fair">Fair</option>
+                    </select>
+                </div>
+            </div>
+            <div id="all-products" class="products-grid"></div>
+        </div>
+
+        <!-- My Items Section -->
+        <div id="my-items-section" class="section hidden">
+            <h2 class="section-title">My Listed Items</h2>
+            <div id="my-products" class="products-grid"></div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Student Login</h3>
+                <button class="close-btn" onclick="hideModal('auth-modal')">×</button>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <div>
+                    <h4 style="margin-bottom: 1rem;">Sign In</h4>
+                    <form id="login-form">
+                        <div class="form-group">
+                            <label>Student Email</label>
+                            <input type="email" id="login-email" placeholder="your.email@university.edu" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="login-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+                    </form>
+                </div>
+                <div>
+                    <h4 style="margin-bottom: 1rem;">Create Account</h4>
+                    <form id="register-form">
+                        <div class="form-group">
+                            <label>First Name</label>
+                            <input type="text" id="reg-firstname" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Last Name</label>
+                            <input type="text" id="reg-lastname" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Student Email</label>
+                            <input type="email" id="reg-email" placeholder="your.email@university.edu" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="reg-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sell Item Modal -->
+    <div id="sell-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">List Your Item</h3>
+                <button class="close-btn" onclick="hideModal('sell-modal')">×</button>
+            </div>
+            <form id="sell-form">
+                <div class="form-group">
+                    <label>Item Title</label>
+                    <input type="text" id="item-title" placeholder="e.g., Calculus Textbook 8th Edition" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="item-category" required>
+                            <option value="">Select Category</option>
+                            <option value="textbooks">Textbooks</option>
+                            <option value="electronics">Electronics</option>
+                            <option value="calculators">Calculators</option>
+                            <option value="furniture">Furniture</option>
+                            <option value="accessories">Accessories</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Condition</label>
+                        <select id="item-condition" required>
+                            <option value="">Select Condition</option>
+                            <option value="new">New</option>
+                            <option value="like-new">Like New</option>
+                            <option value="good">Good</option>
+                            <option value="fair">Fair</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="item-description" rows="3" placeholder="Describe your item's condition, any included accessories, etc." required></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Sale Price ($)</label>
+                        <input type="number" id="item-price" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Rental Price ($/day)</label>
+                        <input type="number" id="item-rent-price" step="0.01" min="0" placeholder="Optional">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="available-for-rent"> Available for rent
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">List Item</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Chat Modal -->
+    <div id="chat-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Chat with Seller</h3>
+                <button class="close-btn" onclick="hideModal('chat-modal')">×</button>
+            </div>
+            <div class="chat-container" id="chat-messages">
+                <div class="chat-message">
+                    <div class="chat-bubble other">Hi! Is this item still available?</div>
+                </div>
+                <div class="chat-message own">
+                    <div class="chat-bubble own">Yes, it's still available! Would you like to meet up?</div>
+                </div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chat-input" placeholder="Type your message...">
+                <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080';
+        let currentUser = null;
+        let allProducts = [];
+        let currentChatProduct = null;
+
+        // Sample data for demo
+        const sampleProducts = [
+            {
+                id: 1,
+                title: "Calculus: Early Transcendentals",
+                category: "textbooks",
+                condition: "good",
+                price: 45.00,
+                rentPrice: 5.00,
+                description: "8th Edition by James Stewart. Great condition with minimal highlighting.",
+                seller: "Sarah M.",
+                sellerId: 1,
+                availableForRent: true,
+                image: "📚"
+            },
+            {
+                id: 2,
+                title: "MacBook Air M1",
+                category: "electronics",
+                condition: "like-new",
+                price: 850.00,
+                rentPrice: 25.00,
+                description: "2020 MacBook Air with M1 chip. Barely used, includes charger and case.",
+                seller: "Mike J.",
+                sellerId: 2,
+                availableForRent: true,
+                image: "💻"
+            },
+            {
+                id: 3,
+                title: "TI-84 Plus CE Calculator",
+                category: "calculators",
+                condition: "new",
+                price: 95.00,
+                rentPrice: 8.00,
+                description: "Brand new graphing calculator, still in box.",
+                seller: "Emma K.",
+                sellerId: 3,
+                availableForRent: true,
+                image: "🔢"
+            },
+            {
+                id: 4,
+                title: "Study Desk with Drawers",
+                category: "furniture",
+                condition: "good",
+                price: 75.00,
+                rentPrice: 10.00,
+                description: "Wooden study desk with 3 drawers. Perfect for dorm room.",
+                seller: "Alex R.",
+                sellerId: 4,
+                availableForRent: false,
+                image: "🪑"
+            },
+            {
+                id: 5,
+                title: "Sony WH-1000XM4 Headphones",
+                category: "accessories",
+                condition: "like-new",
+                price: 220.00,
+                rentPrice: 15.00,
+                description: "Noise-canceling headphones. Great for studying in noisy environments.",
+                seller: "Lisa T.",
+                sellerId: 5,
+                availableForRent: true,
+                image: "🎧"
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            allProducts = sampleProducts;
+            loadFeaturedProducts();
+            showSection('home');
+        });
+
+        function showSection(section) {
+            document.querySelectorAll('#home-section, #browse-section, #my-items-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('hero-section').style.display = section === 'home' ? 'block' : 'none';
+            
+            if (section !== 'home') {
+                document.getElementById(section + '-section').classList.remove('hidden');
+            } else {
+                document.getElementById('home-section').classList.remove('hidden');
+            }
+            
+            if (section === 'browse') loadAllProducts();
+            if (section === 'my-items') loadMyItems();
+        }
+
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+
+        function hideModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function showMessage(text, type = 'success') {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div style="padding: 1rem; margin: 1rem 0; border-radius: 0.5rem; background: ${type === 'success' ? '#d1fae5' : '#fee2e2'}; color: ${type === 'success' ? '#065f46' : '#991b1b'};">${text}</div>`;
+            setTimeout(() => messageDiv.innerHTML = '', 5000);
+        }
+
+        // Auth functions
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            // Simulate login
+            currentUser = { id: 1, firstName: 'John', lastName: 'Doe', email };
+            document.getElementById('auth-btn').textContent = `Hi, ${currentUser.firstName}`;
+            showMessage(`Welcome back, ${currentUser.firstName}!`);
+            hideModal('auth-modal');
+        });
+
+        document.getElementById('register-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const firstName = document.getElementById('reg-firstname').value;
+            const lastName = document.getElementById('reg-lastname').value;
+            const email = document.getElementById('reg-email').value;
+            
+            // Simulate registration
+            currentUser = { id: Date.now(), firstName, lastName, email };
+            document.getElementById('auth-btn').textContent = `Hi, ${currentUser.firstName}`;
+            showMessage(`Welcome to Campus Marketplace, ${currentUser.firstName}!`);
+            hideModal('auth-modal');
+        });
+
+        // Product functions
+        function loadFeaturedProducts() {
+            const container = document.getElementById('featured-products');
+            container.innerHTML = allProducts.slice(0, 4).map(createProductCard).join('');
+        }
+
+        function loadAllProducts() {
+            const container = document.getElementById('all-products');
+            container.innerHTML = allProducts.map(createProductCard).join('');
+        }
+
+        function loadMyItems() {
+            if (!currentUser) {
+                document.getElementById('my-products').innerHTML = '<p class="text-center">Please login to view your items</p>';
+                return;
+            }
+            
+            const myItems = allProducts.filter(p => p.sellerId === currentUser.id);
+            const container = document.getElementById('my-products');
+            
+            if (myItems.length === 0) {
+                container.innerHTML = '<p class="text-center">You haven\'t listed any items yet. <a href="#" onclick="showModal(\'sell-modal\')">List your first item!</a></p>';
+            } else {
+                container.innerHTML = myItems.map(createProductCard).join('');
+            }
+        }
+
+        function createProductCard(product) {
+            return `
+                <div class="product-card">
+                    <div class="product-image">${product.image}</div>
+                    <div class="product-info">
+                        <div class="product-title">${product.title}</div>
+                        <div class="product-price">$${product.price.toFixed(2)}</div>
+                        ${product.availableForRent ? `<div class="text-success">Rent: $${product.rentPrice.toFixed(2)}/day</div>` : ''}
+                        <div class="product-condition">${product.condition}</div>
+                        <div class="product-seller">Sold by ${product.seller}</div>
+                        <div class="product-actions">
+                            <button class="btn btn-success btn-small" onclick="buyItem(${product.id})">Buy Now</button>
+                            ${product.availableForRent ? `<button class="btn btn-outline btn-small" onclick="rentItem(${product.id})">Rent</button>` : ''}
+                            <button class="btn btn-outline btn-small" onclick="chatWithSeller(${product.id})">💬 Chat</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function filterByCategory(category) {
+            document.getElementById('category-filter').value = category;
+            showSection('browse');
+            filterProducts();
+        }
+
+        function filterProducts() {
+            const categoryFilter = document.getElementById('category-filter').value;
+            const conditionFilter = document.getElementById('condition-filter').value;
+            
+            let filtered = allProducts;
+            
+            if (categoryFilter) {
+                filtered = filtered.filter(p => p.category === categoryFilter);
+            }
+            
+            if (conditionFilter) {
+                filtered = filtered.filter(p => p.condition === conditionFilter);
+            }
+            
+            document.getElementById('all-products').innerHTML = filtered.map(createProductCard).join('');
+        }
+
+        // Sell item
+        document.getElementById('sell-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!currentUser) {
+                showMessage('Please login first to list items', 'error');
+                showModal('auth-modal');
+                return;
+            }
+            
+            const newProduct = {
+                id: Date.now(),
+                title: document.getElementById('item-title').value,
+                category: document.getElementById('item-category').value,
+                condition: document.getElementById('item-condition').value,
+                price: parseFloat(document.getElementById('item-price').value),
+                rentPrice: parseFloat(document.getElementById('item-rent-price').value) || 0,
+                description: document.getElementById('item-description').value,
+                seller: `${currentUser.firstName} ${currentUser.lastName.charAt(0)}.`,
+                sellerId: currentUser.id,
+                availableForRent: document.getElementById('available-for-rent').checked,
+                image: getCategoryIcon(document.getElementById('item-category').value)
+            };
+            
+            allProducts.unshift(newProduct);
+            showMessage('Item listed successfully!');
+            hideModal('sell-modal');
+            document.getElementById('sell-form').reset();
+            
+            if (document.getElementById('browse-section').classList.contains('hidden') === false) {
+                loadAllProducts();
+            }
+        });
+
+        function getCategoryIcon(category) {
+            const icons = {
+                'textbooks': '📚',
+                'electronics': '💻',
+                'calculators': '🔢',
+                'furniture': '🪑',
+                'accessories': '🎧'
+            };
+            return icons[category] || '📦';
+        }
+
+        // Actions
+        function buyItem(productId) {
+            if (!currentUser) {
+                showMessage('Please login first', 'error');
+                showModal('auth-modal');
+                return;
+            }
+            
+            const product = allProducts.find(p => p.id === productId);
+            showMessage(`Purchase initiated for ${product.title}! Seller will be notified.`);
+        }
+
+        function rentItem(productId) {
+            if (!currentUser) {
+                showMessage('Please login first', 'error');
+                showModal('auth-modal');
+                return;
+            }
+            
+            const product = allProducts.find(p => p.id === productId);
+            const days = prompt('How many days would you like to rent this item?', '7');
+            
+            if (days && days > 0) {
+                const total = (product.rentPrice * parseInt(days)).toFixed(2);
+                showMessage(`Rental request sent for ${days} days. Total: $${total}`);
+            }
+        }
+
+        function chatWithSeller(productId) {
+            if (!currentUser) {
+                showMessage('Please login first', 'error');
+                showModal('auth-modal');
+                return;
+            }
+            
+            currentChatProduct = allProducts.find(p => p.id === productId);
+            document.querySelector('#chat-modal .modal-title').textContent = `Chat about ${currentChatProduct.title}`;
+            showModal('chat-modal');
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (message) {
+                const chatContainer = document.getElementById('chat-messages');
+                chatContainer.innerHTML += `
+                    <div class="chat-message own">
+                        <div class="chat-bubble own">${message}</div>
+                    </div>
+                `;
+                input.value = '';
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+                
+                // Simulate seller response
+                setTimeout(() => {
+                    chatContainer.innerHTML += `
+                        <div class="chat-message">
+                            <div class="chat-bubble other">Thanks for your interest! When would you like to meet?</div>
+                        </div>
+                    `;
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }, 1000);
+            }
+        }
+
+        // Enter key for chat
+        document.getElementById('chat-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>

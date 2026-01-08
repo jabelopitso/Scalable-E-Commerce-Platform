@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Campus Marketplace - Admin Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #f8fafc; }
+        
+        /* Sidebar */
+        .sidebar { position: fixed; left: 0; top: 0; width: 250px; height: 100vh; background: #1e293b; color: white; padding: 2rem 0; }
+        .sidebar-header { padding: 0 2rem; margin-bottom: 2rem; }
+        .sidebar-title { font-size: 1.2rem; font-weight: bold; }
+        .sidebar-nav { list-style: none; }
+        .sidebar-nav li { margin-bottom: 0.5rem; }
+        .sidebar-nav a { display: block; padding: 0.75rem 2rem; color: #cbd5e1; text-decoration: none; transition: all 0.3s; }
+        .sidebar-nav a:hover, .sidebar-nav a.active { background: #334155; color: white; }
+        
+        /* Main Content */
+        .main-content { margin-left: 250px; padding: 2rem; }
+        .header { background: white; padding: 1.5rem 2rem; border-radius: 0.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+        .header h1 { font-size: 1.8rem; font-weight: bold; color: #1e293b; }
+        
+        /* Stats Cards */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: white; padding: 1.5rem; border-radius: 0.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .stat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .stat-title { color: #64748b; font-size: 0.9rem; }
+        .stat-icon { font-size: 1.5rem; }
+        .stat-value { font-size: 2rem; font-weight: bold; color: #1e293b; }
+        .stat-change { font-size: 0.8rem; margin-top: 0.5rem; }
+        .stat-change.positive { color: #059669; }
+        .stat-change.negative { color: #dc2626; }
+        
+        /* Tables */
+        .table-container { background: white; border-radius: 0.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden; }
+        .table-header { padding: 1.5rem; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+        .table-title { font-size: 1.2rem; font-weight: bold; color: #1e293b; }
+        .table { width: 100%; }
+        .table th, .table td { padding: 1rem 1.5rem; text-align: left; border-bottom: 1px solid #f1f5f9; }
+        .table th { background: #f8fafc; font-weight: 600; color: #475569; }
+        .table tr:hover { background: #f8fafc; }
+        
+        /* Buttons */
+        .btn { padding: 0.5rem 1rem; border-radius: 0.375rem; border: none; cursor: pointer; font-weight: 500; transition: all 0.3s; }
+        .btn-primary { background: #3b82f6; color: white; }
+        .btn-primary:hover { background: #2563eb; }
+        .btn-success { background: #059669; color: white; }
+        .btn-success:hover { background: #047857; }
+        .btn-danger { background: #dc2626; color: white; }
+        .btn-danger:hover { background: #b91c1c; }
+        .btn-sm { padding: 0.375rem 0.75rem; font-size: 0.875rem; }
+        
+        /* Status badges */
+        .status-badge { padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; }
+        .status-active { background: #dcfce7; color: #166534; }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-suspended { background: #fee2e2; color: #991b1b; }
+        
+        /* Modal */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 2rem; border-radius: 0.5rem; max-width: 500px; width: 90%; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .modal-title { font-size: 1.25rem; font-weight: bold; }
+        .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+        
+        /* Forms */
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 0.375rem; }
+        
+        /* Charts placeholder */
+        .chart-container { height: 300px; background: #f8fafc; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; color: #64748b; }
+        
+        .hidden { display: none !important; }
+        
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .main-content { margin-left: 0; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-title">🎓 Admin Panel</div>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="#" onclick="showSection('dashboard')" class="active">📊 Dashboard</a></li>
+            <li><a href="#" onclick="showSection('users')">👥 Users</a></li>
+            <li><a href="#" onclick="showSection('products')">📦 Products</a></li>
+            <li><a href="#" onclick="showSection('transactions')">💳 Transactions</a></li>
+            <li><a href="#" onclick="showSection('reports')">📈 Reports</a></li>
+            <li><a href="#" onclick="showSection('settings')">⚙️ Settings</a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <div class="header">
+            <h1>Campus Marketplace Admin Dashboard</h1>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard-section">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-title">Total Users</div>
+                        <div class="stat-icon">👥</div>
+                    </div>
+                    <div class="stat-value">2,547</div>
+                    <div class="stat-change positive">+12% from last month</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-title">Active Listings</div>
+                        <div class="stat-icon">📦</div>
+                    </div>
+                    <div class="stat-value">1,234</div>
+                    <div class="stat-change positive">+8% from last month</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-title">Total Sales</div>
+                        <div class="stat-icon">💰</div>
+                    </div>
+                    <div class="stat-value">$45,678</div>
+                    <div class="stat-change positive">+15% from last month</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-title">Pending Reviews</div>
+                        <div class="stat-icon">⏳</div>
+                    </div>
+                    <div class="stat-value">23</div>
+                    <div class="stat-change negative">+3 from yesterday</div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="table-container">
+                <div class="table-header">
+                    <div class="table-title">Recent Activity</div>
+                </div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>User</th>
+                            <th>Action</th>
+                            <th>Item</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2 min ago</td>
+                            <td>Sarah M.</td>
+                            <td>Listed item</td>
+                            <td>Physics Textbook</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                        </tr>
+                        <tr>
+                            <td>15 min ago</td>
+                            <td>Mike J.</td>
+                            <td>Sold item</td>
+                            <td>MacBook Air</td>
+                            <td><span class="status-badge status-active">Completed</span></td>
+                        </tr>
+                        <tr>
+                            <td>1 hour ago</td>
+                            <td>Emma K.</td>
+                            <td>Reported item</td>
+                            <td>Fake Calculator</td>
+                            <td><span class="status-badge status-pending">Under Review</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Users Section -->
+        <div id="users-section" class="hidden">
+            <div class="table-container">
+                <div class="table-header">
+                    <div class="table-title">User Management</div>
+                    <button class="btn btn-primary" onclick="showModal('user-modal')">Add User</button>
+                </div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Join Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table">
+                        <tr>
+                            <td>001</td>
+                            <td>Sarah Mitchell</td>
+                            <td>sarah.m@university.edu</td>
+                            <td>2024-01-15</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-primary">Edit</button>
+                                <button class="btn btn-sm btn-danger">Suspend</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>002</td>
+                            <td>Mike Johnson</td>
+                            <td>mike.j@university.edu</td>
+                            <td>2024-01-10</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-primary">Edit</button>
+                                <button class="btn btn-sm btn-danger">Suspend</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Products Section -->
+        <div id="products-section" class="hidden">
+            <div class="table-container">
+                <div class="table-header">
+                    <div class="table-title">Product Management</div>
+                    <div>
+                        <button class="btn btn-success btn-sm" onclick="approveAll()">Approve All</button>
+                        <button class="btn btn-danger btn-sm" onclick="showReported()">View Reported</button>
+                    </div>
+                </div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Seller</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="products-table">
+                        <tr>
+                            <td>P001</td>
+                            <td>Calculus Textbook</td>
+                            <td>Textbooks</td>
+                            <td>$45.00</td>
+                            <td>Sarah M.</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-primary">View</button>
+                                <button class="btn btn-sm btn-danger">Remove</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>P002</td>
+                            <td>MacBook Air M1</td>
+                            <td>Electronics</td>
+                            <td>$850.00</td>
+                            <td>Mike J.</td>
+                            <td><span class="status-badge status-pending">Pending</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-success">Approve</button>
+                                <button class="btn btn-sm btn-danger">Reject</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Transactions Section -->
+        <div id="transactions-section" class="hidden">
+            <div class="table-container">
+                <div class="table-header">
+                    <div class="table-title">Transaction History</div>
+                    <button class="btn btn-primary" onclick="exportTransactions()">Export CSV</button>
+                </div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Date</th>
+                            <th>Buyer</th>
+                            <th>Seller</th>
+                            <th>Item</th>
+                            <th>Amount</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>TXN001</td>
+                            <td>2024-01-20</td>
+                            <td>John D.</td>
+                            <td>Sarah M.</td>
+                            <td>Physics Textbook</td>
+                            <td>$65.00</td>
+                            <td>Sale</td>
+                            <td><span class="status-badge status-active">Completed</span></td>
+                        </tr>
+                        <tr>
+                            <td>TXN002</td>
+                            <td>2024-01-19</td>
+                            <td>Lisa K.</td>
+                            <td>Mike J.</td>
+                            <td>Calculator</td>
+                            <td>$8.00</td>
+                            <td>Rental</td>
+                            <td><span class="status-badge status-active">Active</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Reports Section -->
+        <div id="reports-section" class="hidden">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="chart-container">
+                        📊 Sales Chart<br>
+                        <small>Monthly sales trend would be displayed here</small>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="chart-container">
+                        📈 User Growth<br>
+                        <small>User registration trend would be displayed here</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <div class="table-header">
+                    <div class="table-title">Category Performance</div>
+                </div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Total Items</th>
+                            <th>Items Sold</th>
+                            <th>Revenue</th>
+                            <th>Avg. Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>📚 Textbooks</td>
+                            <td>456</td>
+                            <td>234</td>
+                            <td>$12,450</td>
+                            <td>$53.20</td>
+                        </tr>
+                        <tr>
+                            <td>💻 Electronics</td>
+                            <td>123</td>
+                            <td>67</td>
+                            <td>$28,900</td>
+                            <td>$431.34</td>
+                        </tr>
+                        <tr>
+                            <td>🔢 Calculators</td>
+                            <td>89</td>
+                            <td>45</td>
+                            <td>$3,200</td>
+                            <td>$71.11</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Settings Section -->
+        <div id="settings-section" class="hidden">
+            <div class="table-container">
+                <div class="table-header">
+                    <div class="table-title">Platform Settings</div>
+                </div>
+                <div style="padding: 2rem;">
+                    <div class="form-group">
+                        <label>Commission Rate (%)</label>
+                        <input type="number" value="5" min="0" max="20" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>Maximum Item Price ($)</label>
+                        <input type="number" value="5000" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Auto-approve items under ($)</label>
+                        <input type="number" value="100" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Allowed Email Domains</label>
+                        <textarea rows="3" placeholder="university.edu&#10;college.edu&#10;school.edu"></textarea>
+                    </div>
+                    <button class="btn btn-primary">Save Settings</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Modal -->
+    <div id="user-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Add New User</div>
+                <button class="close-btn" onclick="hideModal('user-modal')">×</button>
+            </div>
+            <form>
+                <div class="form-group">
+                    <label>First Name</label>
+                    <input type="text" required>
+                </div>
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" required>
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select>
+                        <option>Student</option>
+                        <option>Admin</option>
+                        <option>Moderator</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Add User</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('[id$="-section"]').forEach(s => s.classList.add('hidden'));
+            document.getElementById(section + '-section').classList.remove('hidden');
+            
+            // Update active nav
+            document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+
+        function hideModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function approveAll() {
+            if (confirm('Approve all pending items?')) {
+                alert('All pending items have been approved!');
+                // Update table to show approved status
+            }
+        }
+
+        function showReported() {
+            alert('Showing reported items...');
+        }
+
+        function exportTransactions() {
+            alert('Exporting transactions to CSV...');
+        }
+
+        // Simulate real-time updates
+        setInterval(() => {
+            const stats = document.querySelectorAll('.stat-value');
+            stats.forEach(stat => {
+                if (Math.random() > 0.95) { // 5% chance to update
+                    const currentValue = parseInt(stat.textContent.replace(/[^0-9]/g, ''));
+                    const newValue = currentValue + Math.floor(Math.random() * 3);
+                    stat.textContent = stat.textContent.replace(currentValue.toString(), newValue.toString());
+                }
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

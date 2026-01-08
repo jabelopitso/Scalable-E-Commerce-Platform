@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>E-Commerce Store</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; }
+        
+        .header { background: #2c3e50; color: white; padding: 1rem; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: bold; }
+        .nav { display: flex; gap: 1rem; }
+        .nav button { background: none; border: 1px solid white; color: white; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer; }
+        .nav button:hover { background: white; color: #2c3e50; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .section { background: white; margin: 1rem 0; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+        .product-card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; text-align: center; }
+        .product-card img { width: 100%; height: 150px; object-fit: cover; background: #eee; border-radius: 4px; }
+        .product-card h3 { margin: 0.5rem 0; }
+        .product-card .price { font-size: 1.2rem; font-weight: bold; color: #e74c3c; }
+        .product-card button { background: #3498db; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer; margin-top: 0.5rem; }
+        .product-card button:hover { background: #2980b9; }
+        
+        .form-group { margin: 1rem 0; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: bold; }
+        .form-group input { width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; }
+        .btn { background: #27ae60; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 4px; cursor: pointer; font-size: 1rem; }
+        .btn:hover { background: #229954; }
+        .btn-danger { background: #e74c3c; }
+        .btn-danger:hover { background: #c0392b; }
+        
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-bottom: 1px solid #eee; }
+        .cart-total { font-size: 1.2rem; font-weight: bold; text-align: right; margin-top: 1rem; }
+        
+        .hidden { display: none; }
+        .message { padding: 1rem; margin: 1rem 0; border-radius: 4px; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 2rem; border-radius: 8px; max-width: 400px; width: 90%; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🛒 E-Commerce Store</div>
+        <div class="nav">
+            <button onclick="showSection('products')">Products</button>
+            <button onclick="showSection('cart')">Cart (<span id="cart-count">0</span>)</button>
+            <button onclick="showSection('orders')">Orders</button>
+            <button onclick="showSection('auth')">Login/Register</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="message"></div>
+
+        <!-- Auth Section -->
+        <div id="auth-section" class="section">
+            <h2>Login / Register</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <div>
+                    <h3>Login</h3>
+                    <form id="login-form">
+                        <div class="form-group">
+                            <label>Email:</label>
+                            <input type="email" id="login-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password:</label>
+                            <input type="password" id="login-password" required>
+                        </div>
+                        <button type="submit" class="btn">Login</button>
+                    </form>
+                </div>
+                <div>
+                    <h3>Register</h3>
+                    <form id="register-form">
+                        <div class="form-group">
+                            <label>First Name:</label>
+                            <input type="text" id="reg-firstname" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Last Name:</label>
+                            <input type="text" id="reg-lastname" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email:</label>
+                            <input type="email" id="reg-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password:</label>
+                            <input type="password" id="reg-password" required>
+                        </div>
+                        <button type="submit" class="btn">Register</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Section -->
+        <div id="products-section" class="section">
+            <h2>Products</h2>
+            <div id="products-grid" class="products-grid"></div>
+        </div>
+
+        <!-- Cart Section -->
+        <div id="cart-section" class="section hidden">
+            <h2>Shopping Cart</h2>
+            <div id="cart-items"></div>
+            <div id="cart-total" class="cart-total"></div>
+            <button onclick="checkout()" class="btn" style="margin-top: 1rem;">Checkout</button>
+        </div>
+
+        <!-- Orders Section -->
+        <div id="orders-section" class="section hidden">
+            <h2>My Orders</h2>
+            <div id="orders-list"></div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkout-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Checkout</h3>
+            <form id="checkout-form">
+                <div class="form-group">
+                    <label>Shipping Address:</label>
+                    <input type="text" id="shipping-address" required>
+                </div>
+                <div class="form-group">
+                    <label>Payment Method:</label>
+                    <select id="payment-method" style="width: 100%; padding: 0.5rem;">
+                        <option value="credit_card">Credit Card</option>
+                        <option value="paypal">PayPal</option>
+                        <option value="stripe">Stripe</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button type="submit" class="btn">Place Order</button>
+                    <button type="button" onclick="closeCheckout()" class="btn btn-danger">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080';
+        let currentUser = null;
+        let cart = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProducts();
+            showSection('products');
+        });
+
+        // Navigation
+        function showSection(section) {
+            document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(section + '-section').classList.remove('hidden');
+            
+            if (section === 'cart') loadCart();
+            if (section === 'orders') loadOrders();
+        }
+
+        // Show messages
+        function showMessage(text, type = 'success') {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="message ${type}">${text}</div>`;
+            setTimeout(() => messageDiv.innerHTML = '', 5000);
+        }
+
+        // Auth functions
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/users/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    currentUser = data.user;
+                    showMessage(`Welcome back, ${data.user.firstName}!`);
+                    showSection('products');
+                } else {
+                    showMessage(data.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Login failed', 'error');
+            }
+        });
+
+        document.getElementById('register-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const firstName = document.getElementById('reg-firstname').value;
+            const lastName = document.getElementById('reg-lastname').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/users/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ firstName, lastName, email, password })
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    currentUser = data.user;
+                    showMessage(`Welcome, ${data.user.firstName}! Account created successfully.`);
+                    showSection('products');
+                } else {
+                    showMessage(data.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Registration failed', 'error');
+            }
+        });
+
+        // Products
+        async function loadProducts() {
+            try {
+                const response = await fetch(`${API_BASE}/api/products`);
+                const products = await response.json();
+                
+                const grid = document.getElementById('products-grid');
+                grid.innerHTML = products.map(product => `
+                    <div class="product-card">
+                        <div style="width: 100%; height: 150px; background: #eee; border-radius: 4px; display: flex; align-items: center; justify-content: center; margin-bottom: 0.5rem;">
+                            📦 ${product.name}
+                        </div>
+                        <h3>${product.name}</h3>
+                        <p>${product.description}</p>
+                        <div class="price">$${product.price}</div>
+                        <p>Stock: ${product.stock_quantity}</p>
+                        <button onclick="addToCart(${product.id}, '${product.name}', ${product.price})">Add to Cart</button>
+                    </div>
+                `).join('');
+            } catch (error) {
+                showMessage('Failed to load products', 'error');
+            }
+        }
+
+        // Cart functions
+        function addToCart(productId, name, price) {
+            if (!currentUser) {
+                showMessage('Please login first', 'error');
+                return;
+            }
+            
+            const existingItem = cart.find(item => item.productId === productId);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ productId, name, price, quantity: 1 });
+            }
+            
+            updateCartCount();
+            showMessage(`${name} added to cart!`);
+            
+            // Also add to server
+            fetch(`${API_BASE}/api/cart/${currentUser.id}/items`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ productId, quantity: 1 })
+            });
+        }
+
+        function updateCartCount() {
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-count').textContent = count;
+        }
+
+        async function loadCart() {
+            if (!currentUser) {
+                document.getElementById('cart-items').innerHTML = '<p>Please login to view cart</p>';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/cart/${currentUser.id}`);
+                const cartData = await response.json();
+                
+                const cartDiv = document.getElementById('cart-items');
+                const totalDiv = document.getElementById('cart-total');
+                
+                if (cartData.items.length === 0) {
+                    cartDiv.innerHTML = '<p>Your cart is empty</p>';
+                    totalDiv.innerHTML = '';
+                    return;
+                }
+                
+                cartDiv.innerHTML = cartData.items.map(item => `
+                    <div class="cart-item">
+                        <div>
+                            <strong>${item.product?.name || 'Product'}</strong><br>
+                            $${item.product?.price || 0} x ${item.quantity}
+                        </div>
+                        <div>
+                            <button onclick="removeFromCart(${item.productId})" class="btn btn-danger">Remove</button>
+                        </div>
+                    </div>
+                `).join('');
+                
+                totalDiv.innerHTML = `Total: $${cartData.total}`;
+                cart = cartData.items;
+                updateCartCount();
+            } catch (error) {
+                showMessage('Failed to load cart', 'error');
+            }
+        }
+
+        async function removeFromCart(productId) {
+            try {
+                await fetch(`${API_BASE}/api/cart/${currentUser.id}/items/${productId}`, {
+                    method: 'DELETE'
+                });
+                loadCart();
+                showMessage('Item removed from cart');
+            } catch (error) {
+                showMessage('Failed to remove item', 'error');
+            }
+        }
+
+        // Checkout
+        function checkout() {
+            if (!currentUser) {
+                showMessage('Please login first', 'error');
+                return;
+            }
+            if (cart.length === 0) {
+                showMessage('Cart is empty', 'error');
+                return;
+            }
+            document.getElementById('checkout-modal').classList.remove('hidden');
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkout-modal').classList.add('hidden');
+        }
+
+        document.getElementById('checkout-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const shippingAddress = document.getElementById('shipping-address').value;
+            const paymentMethod = document.getElementById('payment-method').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/orders`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userId: currentUser.id,
+                        shippingAddress,
+                        paymentMethod
+                    })
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showMessage(`Order placed successfully! Order ID: ${data.orderId}`);
+                    cart = [];
+                    updateCartCount();
+                    closeCheckout();
+                    showSection('orders');
+                } else {
+                    showMessage(data.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Order failed', 'error');
+            }
+        });
+
+        // Orders
+        async function loadOrders() {
+            if (!currentUser) {
+                document.getElementById('orders-list').innerHTML = '<p>Please login to view orders</p>';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/orders/user/${currentUser.id}`);
+                const orders = await response.json();
+                
+                const ordersDiv = document.getElementById('orders-list');
+                
+                if (orders.length === 0) {
+                    ordersDiv.innerHTML = '<p>No orders found</p>';
+                    return;
+                }
+                
+                ordersDiv.innerHTML = orders.map(order => `
+                    <div style="border: 1px solid #ddd; padding: 1rem; margin: 1rem 0; border-radius: 4px;">
+                        <h4>Order #${order.id}</h4>
+                        <p>Status: <strong>${order.status}</strong></p>
+                        <p>Total: $${order.total_amount}</p>
+                        <p>Date: ${new Date(order.created_at).toLocaleDateString()}</p>
+                        <p>Address: ${order.shipping_address}</p>
+                    </div>
+                `).join('');
+            } catch (error) {
+                showMessage('Failed to load orders', 'error');
+            }
+        }
+    </script>
+</body>
+</html>

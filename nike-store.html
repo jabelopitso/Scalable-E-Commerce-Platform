@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SWOOSH Store</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #fff; }
+        
+        /* Header */
+        .header { background: #fff; border-bottom: 1px solid #e5e5e5; position: sticky; top: 0; z-index: 100; }
+        .top-bar { background: #f5f5f5; padding: 8px 0; text-align: center; font-size: 12px; }
+        .nav-container { max-width: 1440px; margin: 0 auto; padding: 0 40px; display: flex; justify-content: space-between; align-items: center; height: 60px; }
+        .logo { font-size: 24px; font-weight: bold; }
+        .nav-links { display: flex; gap: 40px; }
+        .nav-links a { text-decoration: none; color: #111; font-weight: 500; }
+        .nav-links a:hover { color: #757575; }
+        .nav-icons { display: flex; gap: 20px; align-items: center; }
+        .nav-icons button { background: none; border: none; font-size: 18px; cursor: pointer; }
+        .cart-badge { background: #ff6900; color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 12px; position: absolute; top: -8px; right: -8px; }
+        
+        /* Hero Section */
+        .hero { background: linear-gradient(135deg, #000 0%, #333 100%); color: white; padding: 80px 0; text-align: center; }
+        .hero h1 { font-size: 72px; font-weight: 900; margin-bottom: 20px; }
+        .hero p { font-size: 20px; margin-bottom: 40px; }
+        .cta-button { background: #fff; color: #000; padding: 15px 30px; border: none; border-radius: 30px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .cta-button:hover { background: #f5f5f5; }
+        
+        /* Products Grid */
+        .container { max-width: 1440px; margin: 0 auto; padding: 0 40px; }
+        .section-title { font-size: 28px; font-weight: bold; margin: 60px 0 40px; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; margin-bottom: 80px; }
+        
+        .product-card { cursor: pointer; transition: transform 0.3s; }
+        .product-card:hover { transform: translateY(-5px); }
+        .product-image { width: 100%; height: 320px; background: #f5f5f5; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 48px; margin-bottom: 16px; }
+        .product-info { padding: 0 8px; }
+        .product-category { color: #757575; font-size: 14px; margin-bottom: 4px; }
+        .product-name { font-size: 16px; font-weight: 500; margin-bottom: 8px; }
+        .product-price { font-size: 16px; font-weight: bold; }
+        .add-to-cart { background: #000; color: white; border: none; padding: 12px 24px; border-radius: 30px; font-weight: bold; margin-top: 16px; cursor: pointer; width: 100%; }
+        .add-to-cart:hover { background: #333; }
+        
+        /* Modal Styles */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 40px; border-radius: 12px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; }
+        .modal h2 { margin-bottom: 24px; font-size: 24px; }
+        .close-btn { position: absolute; top: 20px; right: 20px; background: none; border: none; font-size: 24px; cursor: pointer; }
+        
+        /* Forms */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; }
+        .form-group input, .form-group select { width: 100%; padding: 12px; border: 1px solid #e5e5e5; border-radius: 4px; font-size: 16px; }
+        .form-group input:focus { outline: none; border-color: #000; }
+        .btn-primary { background: #000; color: white; border: none; padding: 15px 30px; border-radius: 30px; font-weight: bold; cursor: pointer; width: 100%; }
+        .btn-primary:hover { background: #333; }
+        
+        /* Cart Styles */
+        .cart-item { display: flex; gap: 20px; padding: 20px 0; border-bottom: 1px solid #e5e5e5; }
+        .cart-item-image { width: 80px; height: 80px; background: #f5f5f5; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        .cart-item-info { flex: 1; }
+        .cart-item-name { font-weight: 500; margin-bottom: 4px; }
+        .cart-item-price { color: #757575; }
+        .quantity-controls { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+        .quantity-btn { background: #f5f5f5; border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; }
+        .remove-btn { background: #ff6900; color: white; border: none; padding: 8px 16px; border-radius: 20px; cursor: pointer; }
+        
+        .cart-total { text-align: right; padding: 20px 0; font-size: 20px; font-weight: bold; }
+        
+        /* Utility Classes */
+        .hidden { display: none !important; }
+        .message { padding: 16px; margin: 16px 0; border-radius: 8px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-container { padding: 0 20px; }
+            .container { padding: 0 20px; }
+            .hero h1 { font-size: 48px; }
+            .form-grid { grid-template-columns: 1fr; gap: 20px; }
+            .products-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        Free shipping on orders over $50 | Free returns
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="nav-container">
+            <div class="logo">✓ SWOOSH</div>
+            <div class="nav-links">
+                <a href="#" onclick="showSection('home')">New & Featured</a>
+                <a href="#" onclick="showSection('products')">Men</a>
+                <a href="#" onclick="showSection('products')">Women</a>
+                <a href="#" onclick="showSection('products')">Kids</a>
+                <a href="#" onclick="showSection('orders')">Orders</a>
+            </div>
+            <div class="nav-icons">
+                <button onclick="showModal('auth-modal')">👤</button>
+                <button onclick="showSection('cart')" style="position: relative;">
+                    🛒
+                    <span id="cart-badge" class="cart-badge hidden">0</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <div id="hero-section" class="hero">
+        <div class="container">
+            <h1>JUST DO IT</h1>
+            <p>Bring inspiration and innovation to every athlete in the world</p>
+            <button class="cta-button" onclick="showSection('products')">Shop Now</button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <div id="message"></div>
+
+        <!-- Products Section -->
+        <div id="products-section">
+            <h2 class="section-title">Featured Products</h2>
+            <div id="products-grid" class="products-grid"></div>
+        </div>
+
+        <!-- Cart Section -->
+        <div id="cart-section" class="hidden">
+            <h2 class="section-title">Shopping Bag</h2>
+            <div id="cart-items"></div>
+            <div id="cart-total" class="cart-total"></div>
+            <button onclick="showModal('checkout-modal')" class="btn-primary" style="margin-top: 20px;">Checkout</button>
+        </div>
+
+        <!-- Orders Section -->
+        <div id="orders-section" class="hidden">
+            <h2 class="section-title">Your Orders</h2>
+            <div id="orders-list"></div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="modal hidden">
+        <div class="modal-content" style="position: relative;">
+            <button class="close-btn" onclick="hideModal('auth-modal')">×</button>
+            <h2>Join Us</h2>
+            <div class="form-grid">
+                <div>
+                    <h3 style="margin-bottom: 20px;">Sign In</h3>
+                    <form id="login-form">
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="login-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="login-password" required>
+                        </div>
+                        <button type="submit" class="btn-primary">Sign In</button>
+                    </form>
+                </div>
+                <div>
+                    <h3 style="margin-bottom: 20px;">Join Us</h3>
+                    <form id="register-form">
+                        <div class="form-group">
+                            <label>First Name</label>
+                            <input type="text" id="reg-firstname" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Last Name</label>
+                            <input type="text" id="reg-lastname" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="reg-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="reg-password" required>
+                        </div>
+                        <button type="submit" class="btn-primary">Create Account</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkout-modal" class="modal hidden">
+        <div class="modal-content" style="position: relative;">
+            <button class="close-btn" onclick="hideModal('checkout-modal')">×</button>
+            <h2>Checkout</h2>
+            <form id="checkout-form">
+                <div class="form-group">
+                    <label>Shipping Address</label>
+                    <input type="text" id="shipping-address" placeholder="Enter your full address" required>
+                </div>
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <select id="payment-method">
+                        <option value="credit_card">Credit Card</option>
+                        <option value="paypal">PayPal</option>
+                        <option value="stripe">Apple Pay</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">Place Order</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080';
+        let currentUser = null;
+        let cart = [];
+
+        // Nike-style product names and categories
+        const productCategories = {
+            1: { category: "Men's Shoes", name: "Air Max 270" },
+            2: { category: "Electronics", name: "Apple Watch Nike" },
+            3: { category: "Men's Clothing", name: "Dri-FIT Shirt" }
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProducts();
+            showSection('home');
+        });
+
+        function showSection(section) {
+            // Hide all sections
+            document.getElementById('hero-section').style.display = section === 'home' ? 'block' : 'none';
+            document.getElementById('products-section').style.display = section === 'products' ? 'block' : 'none';
+            document.getElementById('cart-section').classList.toggle('hidden', section !== 'cart');
+            document.getElementById('orders-section').classList.toggle('hidden', section !== 'orders');
+            
+            if (section === 'cart') loadCart();
+            if (section === 'orders') loadOrders();
+            if (section === 'products' || section === 'home') loadProducts();
+        }
+
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+
+        function hideModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function showMessage(text, type = 'success') {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="message ${type}">${text}</div>`;
+            setTimeout(() => messageDiv.innerHTML = '', 5000);
+        }
+
+        // Auth
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/users/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    currentUser = data.user;
+                    showMessage(`Welcome back, ${data.user.firstName}!`);
+                    hideModal('auth-modal');
+                } else {
+                    showMessage(data.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Login failed', 'error');
+            }
+        });
+
+        document.getElementById('register-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const firstName = document.getElementById('reg-firstname').value;
+            const lastName = document.getElementById('reg-lastname').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/users/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ firstName, lastName, email, password })
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    currentUser = data.user;
+                    showMessage(`Welcome to SWOOSH, ${data.user.firstName}!`);
+                    hideModal('auth-modal');
+                } else {
+                    showMessage(data.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Registration failed', 'error');
+            }
+        });
+
+        // Products
+        async function loadProducts() {
+            try {
+                const response = await fetch(`${API_BASE}/api/products`);
+                const products = await response.json();
+                
+                const grid = document.getElementById('products-grid');
+                grid.innerHTML = products.map(product => {
+                    const productInfo = productCategories[product.id] || { category: product.category || "Lifestyle", name: product.name };
+                    return `
+                        <div class="product-card">
+                            <div class="product-image">👟</div>
+                            <div class="product-info">
+                                <div class="product-category">${productInfo.category}</div>
+                                <div class="product-name">${productInfo.name}</div>
+                                <div class="product-price">$${product.price}</div>
+                                <button class="add-to-cart" onclick="addToCart(${product.id}, '${productInfo.name}', ${product.price})">
+                                    Add to Bag
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                showMessage('Failed to load products', 'error');
+            }
+        }
+
+        // Cart
+        function addToCart(productId, name, price) {
+            if (!currentUser) {
+                showMessage('Please sign in to add items to your bag', 'error');
+                showModal('auth-modal');
+                return;
+            }
+            
+            const existingItem = cart.find(item => item.productId === productId);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ productId, name, price, quantity: 1 });
+            }
+            
+            updateCartBadge();
+            showMessage(`${name} added to bag!`);
+            
+            fetch(`${API_BASE}/api/cart/${currentUser.id}/items`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ productId, quantity: 1 })
+            });
+        }
+
+        function updateCartBadge() {
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const badge = document.getElementById('cart-badge');
+            if (count > 0) {
+                badge.textContent = count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        async function loadCart() {
+            if (!currentUser) {
+                document.getElementById('cart-items').innerHTML = '<p style="text-align: center; padding: 40px;">Sign in to view your bag</p>';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/cart/${currentUser.id}`);
+                const cartData = await response.json();
+                
+                const cartDiv = document.getElementById('cart-items');
+                const totalDiv = document.getElementById('cart-total');
+                
+                if (cartData.items.length === 0) {
+                    cartDiv.innerHTML = '<p style="text-align: center; padding: 40px;">Your bag is empty</p>';
+                    totalDiv.innerHTML = '';
+                    return;
+                }
+                
+                cartDiv.innerHTML = cartData.items.map(item => `
+                    <div class="cart-item">
+                        <div class="cart-item-image">👟</div>
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${item.product?.name || 'Product'}</div>
+                            <div class="cart-item-price">$${item.product?.price || 0}</div>
+                            <div class="quantity-controls">
+                                <button class="quantity-btn" onclick="updateQuantity(${item.productId}, ${item.quantity - 1})">-</button>
+                                <span>${item.quantity}</span>
+                                <button class="quantity-btn" onclick="updateQuantity(${item.productId}, ${item.quantity + 1})">+</button>
+                                <button class="remove-btn" onclick="removeFromCart(${item.productId})">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                totalDiv.innerHTML = `Subtotal: $${cartData.total}`;
+                cart = cartData.items;
+                updateCartBadge();
+            } catch (error) {
+                showMessage('Failed to load bag', 'error');
+            }
+        }
+
+        async function removeFromCart(productId) {
+            try {
+                await fetch(`${API_BASE}/api/cart/${currentUser.id}/items/${productId}`, {
+                    method: 'DELETE'
+                });
+                loadCart();
+                showMessage('Item removed from bag');
+            } catch (error) {
+                showMessage('Failed to remove item', 'error');
+            }
+        }
+
+        // Checkout
+        document.getElementById('checkout-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const shippingAddress = document.getElementById('shipping-address').value;
+            const paymentMethod = document.getElementById('payment-method').value;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/orders`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userId: currentUser.id,
+                        shippingAddress,
+                        paymentMethod
+                    })
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showMessage(`Order placed successfully! Order #${data.orderId}`);
+                    cart = [];
+                    updateCartBadge();
+                    hideModal('checkout-modal');
+                    showSection('orders');
+                } else {
+                    showMessage(data.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Order failed', 'error');
+            }
+        });
+
+        // Orders
+        async function loadOrders() {
+            if (!currentUser) {
+                document.getElementById('orders-list').innerHTML = '<p style="text-align: center; padding: 40px;">Sign in to view your orders</p>';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/orders/user/${currentUser.id}`);
+                const orders = await response.json();
+                
+                const ordersDiv = document.getElementById('orders-list');
+                
+                if (orders.length === 0) {
+                    ordersDiv.innerHTML = '<p style="text-align: center; padding: 40px;">No orders found</p>';
+                    return;
+                }
+                
+                ordersDiv.innerHTML = orders.map(order => `
+                    <div style="border: 1px solid #e5e5e5; padding: 24px; margin: 20px 0; border-radius: 8px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                            <h4>Order #${order.id}</h4>
+                            <span style="background: #f5f5f5; padding: 4px 12px; border-radius: 20px; font-size: 12px; text-transform: uppercase;">${order.status}</span>
+                        </div>
+                        <p style="margin-bottom: 8px;"><strong>Total:</strong> $${order.total_amount}</p>
+                        <p style="margin-bottom: 8px;"><strong>Date:</strong> ${new Date(order.created_at).toLocaleDateString()}</p>
+                        <p><strong>Shipping:</strong> ${order.shipping_address}</p>
+                    </div>
+                `).join('');
+            } catch (error) {
+                showMessage('Failed to load orders', 'error');
+            }
+        }
+    </script>
+</body>
+</html>
